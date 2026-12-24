@@ -827,11 +827,18 @@ awg_connection_manager_netlink_connect(AWGConnectionManager *mgr, GCancellable *
             if (port) {
                 *port = '\0';
                 port++;
+                const char *hostname = host;
+                size_t host_len = strlen(host);
+                if (host_len > 2 && host[0] == '[' &&
+                    host[host_len - 1] == ']') {
+                    host[host_len - 1] = '\0';
+                    hostname = host + 1;
+                }
                 struct addrinfo hints, *res;
                 memset(&hints, 0, sizeof(hints));
                 hints.ai_family = AF_UNSPEC;
                 hints.ai_socktype = SOCK_DGRAM;
-                if (getaddrinfo(host, port, &hints, &res) == 0) {
+                if (getaddrinfo(hostname, port, &hints, &res) == 0) {
                     GInetAddress *resolved_addr = NULL;
                     if (res->ai_family == AF_INET && res->ai_addrlen == sizeof(new_peer->endpoint.addr4)) {
                         memcpy(&new_peer->endpoint.addr4, res->ai_addr, sizeof(new_peer->endpoint.addr4));
